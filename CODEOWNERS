@@ -1,0 +1,16 @@
+# Replace each @username with the real GitHub username.
+/backend/routes/families.js           @YASEEN-GITHUB-USERNAME
+/backend/controllers/familyController.js @YASEEN-GITHUB-USERNAME
+/backend/services/familyService.js    @YASEEN-GITHUB-USERNAME
+/frontend/js/family.js                @YASEEN-GITHUB-USERNAME
+
+/backend/routes/medications.js        @AHMED-GITHUB-USERNAME
+/backend/controllers/medicationController.js @AHMED-GITHUB-USERNAME
+/backend/services/medicationService.js @AHMED-GITHUB-USERNAME
+/frontend/js/medications.js           @AHMED-GITHUB-USERNAME
+
+/backend/routes/adherence.js          @YAZEED-GITHUB-USERNAME
+/backend/controllers/adherenceController.js @YAZEED-GITHUB-USERNAME
+/backend/services/adherenceService.js @YAZEED-GITHUB-USERNAME
+/frontend/js/checklist.js             @YAZEED-GITHUB-USERNAME
+/worker/                              @YAZEED-GITHUB-USERNAME
