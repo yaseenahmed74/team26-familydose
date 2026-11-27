@@ -1,0 +1,84 @@
+### FamilyDose API requests for the VS Code REST Client extension (same idea as Labs 4 and 5).
+### Run them top to bottom. Change @baseUrl to your Vercel API to test the deployed version.
+@baseUrl = http://localhost:3000/api
+@token = paste-the-token-from-register-or-login
+@familyId = 1
+@memberId = 1
+@medicationId = 1
+@doseId = 1
+
+### Health (also checks the database)
+GET {{baseUrl}}/health?db=1
+
+### Register
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{ "email": "mona@example.com", "password": "Mona-pass-1", "displayName": "Mona Hassan" }
+
+### Login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "mona@example.com", "password": "Mona-pass-1" }
+
+### Create a family (and a member profile for me)
+POST {{baseUrl}}/families
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "The Hassan family", "timeZone": "Africa/Cairo", "includeMe": true }
+
+### Add a member
+POST {{baseUrl}}/families/{{familyId}}/members
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "fullName": "Grandpa Ali", "relation": "Grandfather", "dateOfBirth": "1948-03-15" }
+
+### Search medicines (openFDA)
+GET {{baseUrl}}/medicines/search?q=panadol
+Authorization: Bearer {{token}}
+
+### Add a medicine (valid)
+POST {{baseUrl}}/members/{{memberId}}/medications
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Panadol Extra", "doseAmount": 1, "unit": "tablet", "times": ["08:00", "20:00"], "durationDays": 7, "stockQty": 14 }
+
+### Add a medicine (invalid: 400 VALIDATION_ERROR)
+POST {{baseUrl}}/members/{{memberId}}/medications
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Bad", "doseAmount": -1, "unit": "tablet", "times": ["25:00"] }
+
+### List a member's medicines
+GET {{baseUrl}}/members/{{memberId}}/medications
+Authorization: Bearer {{token}}
+
+### Record a refill
+POST {{baseUrl}}/medications/{{medicationId}}/refills
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "quantity": 30 }
+
+### Today's checklist
+GET {{baseUrl}}/families/{{familyId}}/checklist
+Authorization: Bearer {{token}}
+
+### Mark a dose as taken
+PATCH {{baseUrl}}/doses/{{doseId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "status": "taken" }
+
+### Adherence for the last 7 days
+GET {{baseUrl}}/members/{{memberId}}/adherence?days=7
+Authorization: Bearer {{token}}
+
+### No token: 401
+GET {{baseUrl}}/auth/me
