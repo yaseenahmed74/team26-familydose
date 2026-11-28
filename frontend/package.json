@@ -1,0 +1,9 @@
+{
+  "name": "familydose-web",
+  "version": "1.0.0",
+  "description": "FamilyDose website (plain HTML, CSS and JavaScript)",
+  "private": true,
+  "scripts": {
+    "start": "npx http-server . -p 8080 -c-1"
+  }
+}
