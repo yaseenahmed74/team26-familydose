@@ -8,6 +8,7 @@
 const { sql } = require('../db');
 const { HttpError } = require('../utils/errors');
 const family = require('./familyService');
+const drugCache = require('./drugCache');
 const { audit } = require('../middleware/security');
 
 const LOW_STOCK_DAYS = 3;
@@ -100,7 +101,16 @@ async function searchMedicines(query) {
   // Keep only letters, digits, spaces and dashes, and search for the first word.
   const term = query.replace(/[^a-zA-Z0-9 -]/g, '').trim().split(/\s+/)[0];
   if (!term || term.length < 2) return [];
-  const q = encodeURIComponent(term.toLowerCase());
+  const key = term.toLowerCase();
+
+  // Floci/AWS: answer from the DynamoDB cache when this word was searched in the last 24 hours.
+  const cached = await drugCache.get(key);
+  if (cached) {
+    console.log(JSON.stringify({ openfda: 'cache hit', term: key }));
+    return cached;
+  }
+
+  const q = encodeURIComponent(key);
   let url = `${OPENFDA_URL}?search=openfda.brand_name:${q}*+openfda.generic_name:${q}*&limit=20`;
   if (process.env.OPENFDA_API_KEY) url += `&api_key=${encodeURIComponent(process.env.OPENFDA_API_KEY)}`;
 
@@ -131,7 +141,9 @@ async function searchMedicines(query) {
       purpose: (label.purpose?.[0] || label.indications_and_usage?.[0] || '').replace(/^purposes?:?\s*/i, '').slice(0, 160) || null
     });
   }
-  return results.slice(0, 8);
+  const top = results.slice(0, 8);
+  await drugCache.put(key, top);
+  return top;
 }
 
 async function listForMember(membership, memberId) {
