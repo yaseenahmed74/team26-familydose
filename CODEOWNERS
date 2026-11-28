@@ -19,6 +19,10 @@
 /frontend/js/auth.js                           @yaseenahmed74
 /frontend/js/family.js                         @yaseenahmed74
 /docs/deployment.md                            @yaseenahmed74
+/backend/lambda.js                             @yaseenahmed74
+/backend/scripts/                              @yaseenahmed74
+/infra/                                        @yaseenahmed74
+/docs/floci-deployment.md                      @yaseenahmed74
 
 # Medication & Refill service, database setup, openFDA: Ahmed Yasser
 /backend/db/                                   @Ahmedyasserr05
@@ -30,6 +34,10 @@
 /frontend/js/ui.js                             @Ahmedyasserr05
 /frontend/css/                                 @Ahmedyasserr05
 /docs/api.md                                   @Ahmedyasserr05
+/backend/services/drugCache.js                 @Ahmedyasserr05
+/infra/iam/medication-policy.json              @Ahmedyasserr05
+/infra/services/03-dynamodb.sh                 @Ahmedyasserr05
+/infra/services/06-lambda-medications.sh       @Ahmedyasserr05
 
 # Reminder & Adherence service, cron Worker, emails, security, tests: Yazeed Aly
 /backend/routes/adherence.js                   @YazeedAly11
@@ -41,3 +49,10 @@
 /worker/                                       @YazeedAly11
 /tests/                                        @YazeedAly11
 /docs/how-it-works.md                          @YazeedAly11
+/backend/lambda-jobs.js                        @YazeedAly11
+/backend/services/reminderEvents.js            @YazeedAly11
+/infra/iam/adherence-policy.json               @YazeedAly11
+/infra/services/04-sns-sqs.sh                  @YazeedAly11
+/infra/services/07-lambda-adherence.sh         @YazeedAly11
+/infra/services/09-eventbridge.sh              @YazeedAly11
+/infra/check-floci.sh                          @YazeedAly11

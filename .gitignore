@@ -5,3 +5,5 @@ node_modules/
 .wrangler/
 .DS_Store
 Thumbs.db
+backend/lambda.zip
+infra/out/
