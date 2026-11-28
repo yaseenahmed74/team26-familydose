@@ -1,6 +1,14 @@
+# Only needed if you deploy the Worker with the command line (npx wrangler deploy).
+# Using the Cloudflare dashboard instead? See docs/deployment.md, Step 5.
 name = "familydose-cron"
 main = "index.js"
-compatibility_date = "2026-10-01"
+compatibility_date = "2025-10-01"
 
 [triggers]
 crons = ["*/5 * * * *"]
+
+[vars]
+API_URL = "https://YOUR-API-PROJECT.vercel.app"
+
+# JOB_KEY is a secret, so it is NOT written here. Set it with:
+#   npx wrangler secret put JOB_KEY
