@@ -8,6 +8,7 @@
 // - If sending fails, the row is marked "failed" and retried by the next cron run (max 3 attempts).
 // - If no key is set (e.g. on your laptop), the email is only written to the log ("logged").
 const { sql } = require('../db');
+const reminderEvents = require('./reminderEvents');
 
 const RESEND_URL = 'https://api.resend.com/emails';
 const MAX_ATTEMPTS = 3;
@@ -50,7 +51,9 @@ async function sendOnce({ type, to, subject, body, dedupeKey, doseLogId = null, 
     ON CONFLICT (dedupe_key) DO NOTHING
     RETURNING *`;
   if (!rows.length) return false; // already created before: never send twice
-  return deliver(rows[0]);
+  const delivered = await deliver(rows[0]);
+  await reminderEvents.publish(rows[0], delivered); // Floci/AWS only: SNS -> SQS
+  return delivered;
 }
 
 async function retryFailed() {
