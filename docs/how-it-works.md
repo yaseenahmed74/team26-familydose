@@ -33,9 +33,12 @@ out ~10 minutes before each dose, and a **refill alert** goes out when a medicin
   Vercel runs it as **one serverless function**: it only runs when a request arrives (Lab 7's Lambda idea).
 - **Data layer**: Neon Postgres, a managed database (Lab 5, Lecture 5). We never install or patch a server.
 - **Cloud model**: **PaaS + serverless** on a **public cloud**. We write code; Vercel, Neon and Cloudflare
-  run, scale, patch and back it up. Why not real AWS (Labs 7 and 8)? The demo must be on a public cloud URL
-  and must not need payment. Floci only runs on localhost, and real AWS needs a credit card. We used the same
-  ideas (serverless function, managed DB, least privilege, rate limiting, headers, audit log) on free platforms.
+  run, scale, patch and back it up. This is the live URL anyone can open.
+- **The same code on AWS (Floci)**: like Labs 7 and 8 we also deploy it on Floci, the AWS emulator: the website in
+  **S3**, one **API Gateway** HTTP API, and **one Lambda function per service** (family, medications, adherence),
+  plus DynamoDB, SNS, SQS, EventBridge, Secrets Manager, IAM and CloudWatch Logs. It still uses our Neon database.
+  Floci runs on a laptop, so it has no public URL; that is why the Vercel copy stays the live one.
+  See `docs/floci-deployment.md`.
 
 ## 3. What happens when you tap "Taken" (follow one request)
 
@@ -118,9 +121,10 @@ out ~10 minutes before each dose, and a **refill alert** goes out when a medicin
 | Lab 3 | REST design: plural resource URLs, correct methods and status codes, one error shape `{ error: { code, message } }` |
 | Lab 4 | Express MVC: `routes/` -> `controllers/` (check input with `checkText()`-style helpers, `sendError()`, `try { } catch (error) { next(error) }`) -> `services/`; a central error handler; 404 for unknown routes; 415 for non-JSON bodies; REST Client `requests.http` |
 | Lab 5 | Neon with `@neondatabase/serverless` and `` sql`...${value}` `` queries; `schema.sql` run in the Neon SQL Editor; `.env` + `.env.example`; `CORS_ORIGINS`; `/api/health`; `config.js` as the only frontend file that knows the API URL; `vercel.json` security headers; one repo deployed as two Vercel projects (Root Directory `backend` and `frontend`); optional Cloudflare Turnstile |
-| Lab 7 | `app.js` (the app, exported) separate from `server.js` (starts it on the PC); `/api/health` says where it runs; least privilege (the job key can only run the job); serverless thinking (the Vercel Function plays the role of Lambda) |
-| Lab 8 | scrypt password hashing and sessions stored in the database (any copy of the function can check them), sliding-window rate limiter (429), input validation, security headers, audit log lines |
+| Lab 7 | `app.js` (the app, exported) separate from `server.js` (PC) and `lambda.js` (Lambda, with serverless-http); the zip built by `npm run zip`; Lambda + IAM role + DynamoDB; API Gateway HTTP API with explicit routes and the `$default` stage; the website in an S3 bucket; `/api/health` says where it runs (`lambda:familydose-family`) |
+| Lab 8 | scrypt password hashing and sessions stored in the database (any copy of the function can check them), sliding-window rate limiter (429), input validation, security headers, audit log lines; on Floci: Secrets Manager for the secrets, SNS + SQS for reminder events, EventBridge for the schedule, CloudWatch Logs, one numbered script per AWS service (`infra/services/01-10`) |
 | Lectures 2, 4, 5, 7, 8 | PaaS + serverless on a public cloud; CDN and HTTPS; managed database (DBaaS); security in layers; operations (logs, health checks, free-tier cost limits) |
 
 What is **new** (not in the labs) and why: openFDA (the project needs an external API), Resend (sending emails),
-and a Cloudflare Worker cron job (Vercel's free plan only runs cron once a day; reminders need every 5 minutes).
+and a Cloudflare Worker cron job for the Vercel copy (Vercel's free plan only runs cron once a day; reminders need
+every 5 minutes). On Floci the same job is run by an EventBridge rule instead.
