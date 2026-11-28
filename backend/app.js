@@ -1,6 +1,7 @@
 // Builds the Express app (no app.listen here). Same split as Lab 7:
 //   app.js    -> the app itself
 //   server.js -> starts it on your PC (npm run dev) and is the entry Vercel turns into one serverless function
+//   lambda.js -> runs it on AWS Lambda (our Floci deployment)
 require('dotenv').config({ quiet: true });
 
 const express = require('express');
@@ -45,13 +46,19 @@ app.use((req, res, next) => {
   next();
 });
 
+// Where this copy runs: on Vercel, on Lambda (Floci/AWS, which also tells us the function) or on a PC
+function runtimeName() {
+  if (process.env.AWS_LAMBDA_FUNCTION_NAME) return `lambda:${process.env.AWS_LAMBDA_FUNCTION_NAME}`;
+  return process.env.VERCEL ? 'vercel' : 'pc';
+}
+
 app.get('/', (req, res) => {
   res.status(200).json({ name: 'FamilyDose API', team: 26, docs: 'See docs/api.md in the repository', health: '/api/health' });
 });
 
 // Health check: proves the deployment runs. ?db=1 also checks the database connection.
 app.get('/api/health', async (req, res) => {
-  const body = { status: 'ok', environment: process.env.NODE_ENV || 'development', runtime: process.env.VERCEL ? 'vercel' : 'pc' };
+  const body = { status: 'ok', environment: process.env.NODE_ENV || 'development', runtime: runtimeName() };
   if (req.query.db) {
     try {
       const { sql } = require('./db');
