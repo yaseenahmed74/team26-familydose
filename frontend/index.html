@@ -1,21 +1,274 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FamilyDose</title>
+  <meta name="description" content="One shared medication schedule for the whole family.">
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header><h1>FamilyDose</h1></header>
-  <main id="app">
-    <section id="family"></section>
-    <section id="medications"></section>
-    <section id="checklist"></section>
+  <header class="topbar">
+    <div class="brand">
+      <img src="img/icon.svg" alt="" width="28" height="28">
+      <span>FamilyDose</span>
+    </div>
+    <div id="account" class="account" hidden>
+      <span id="account-family" class="account-family"></span>
+      <button id="reminders-toggle" class="btn-ghost btn-small" type="button" aria-pressed="true">Email reminders: on</button>
+      <span id="account-name" class="account-name"></span>
+      <button id="logout" class="btn-ghost btn-small" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- 1. Sign in / create account (shared, led by Yaseen Ahmed: js/auth.js) -->
+  <main id="view-auth" class="view narrow" hidden>
+    <section class="hero">
+      <h1>Everyone's medicines, one shared checklist.</h1>
+      <p>Track doses for every family member, get reminders by email, and see what was taken and what was missed.</p>
+    </section>
+    <section class="card">
+      <div class="tabs" role="tablist">
+        <button class="tab active" type="button" data-auth-tab="login" role="tab">Sign in</button>
+        <button class="tab" type="button" data-auth-tab="register" role="tab">Create account</button>
+      </div>
+      <form id="auth-form" class="form" novalidate>
+        <label id="name-field" hidden>Your name
+          <input id="auth-name" type="text" autocomplete="name" maxlength="60">
+        </label>
+        <label>Email
+          <input id="auth-email" type="email" autocomplete="email" required maxlength="254">
+        </label>
+        <label>Password
+          <input id="auth-password" type="password" autocomplete="current-password" required minlength="8" maxlength="72">
+          <small id="password-hint" class="hint" hidden>At least 8 characters.</small>
+        </label>
+        <div id="turnstile-box" class="turnstile" hidden></div>
+        <button id="auth-submit" class="btn" type="submit">Sign in</button>
+        <p id="auth-message" class="form-message" aria-live="polite"></p>
+      </form>
+    </section>
   </main>
-  <script src="js/config.js"></script>
-  <script src="js/family.js"></script>
-  <script src="js/medications.js"></script>
-  <script src="js/checklist.js"></script>
+
+  <!-- 2. No family yet: create one or join with an invite code (Yaseen Ahmed: js/family.js) -->
+  <main id="view-setup" class="view narrow" hidden>
+    <section class="hero">
+      <h1>Set up your family</h1>
+      <p>Create a new family if you are the one organising medicines, or join with the code someone sent you.</p>
+    </section>
+    <div class="grid-2">
+      <section class="card">
+        <h2>Create a family</h2>
+        <form id="create-family-form" class="form" novalidate>
+          <label>Family name
+            <input id="family-name" type="text" required maxlength="60" placeholder="e.g. The Hassan family">
+          </label>
+          <label>Time zone
+            <select id="family-tz"></select>
+          </label>
+          <label class="check">
+            <input id="family-include-me" type="checkbox" checked>
+            I also take medicines (add me as a member)
+          </label>
+          <button class="btn" type="submit">Create family</button>
+          <p class="form-message" aria-live="polite"></p>
+        </form>
+      </section>
+      <section class="card">
+        <h2>Join with an invite code</h2>
+        <form id="join-family-form" class="form" novalidate>
+          <label>Invite code
+            <input id="invite-code" type="text" required placeholder="FD-XXXX-XXXX" maxlength="20" autocomplete="off">
+          </label>
+          <button class="btn btn-secondary" type="submit">Join family</button>
+          <p class="form-message" aria-live="polite"></p>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <!-- 3. The app -->
+  <main id="view-app" class="view" hidden>
+    <nav class="nav" aria-label="Sections">
+      <button class="nav-item active" type="button" data-page="today">Today</button>
+      <button class="nav-item" type="button" data-page="medicines">Medicines</button>
+      <button class="nav-item" type="button" data-page="history">History</button>
+      <button class="nav-item" type="button" data-page="family">Family</button>
+    </nav>
+
+    <!-- Today's checklist (Yazeed Aly: js/checklist.js) -->
+    <section id="page-today" class="page">
+      <div class="page-head">
+        <div>
+          <h1 id="today-title">Today</h1>
+          <p id="today-sub" class="muted"></p>
+        </div>
+        <div class="day-picker">
+          <button id="day-prev" class="btn-ghost" type="button" aria-label="Previous day">&larr;</button>
+          <input id="day-input" type="date" aria-label="Day">
+          <button id="day-next" class="btn-ghost" type="button" aria-label="Next day">&rarr;</button>
+        </div>
+      </div>
+      <div id="today-summary" class="summary"></div>
+      <div id="today-list" class="stack"></div>
+    </section>
+
+    <!-- Medicines and refills (Ahmed Yasser: js/medications.js) -->
+    <section id="page-medicines" class="page" hidden>
+      <div class="page-head">
+        <div>
+          <h1>Medicines</h1>
+          <p class="muted">Schedules, stock and refills for each member.</p>
+        </div>
+        <div class="row">
+          <select id="med-member" aria-label="Member"></select>
+          <button id="med-add" class="btn" type="button">Add medicine</button>
+        </div>
+      </div>
+      <section id="med-form-card" class="card" hidden>
+        <h2 id="med-form-title">Add medicine</h2>
+        <form id="med-form" class="form" novalidate>
+          <label class="search-field">Medicine name
+            <input id="med-name" type="text" required maxlength="100" autocomplete="off" placeholder="Start typing, e.g. Panadol">
+            <small class="hint">Suggestions come from the openFDA drug label database. You can also type any name.</small>
+            <ul id="med-suggestions" class="suggestions" hidden></ul>
+          </label>
+          <div class="grid-3">
+            <label>Dose amount
+              <input id="med-dose" type="number" min="0.25" max="1000" step="0.25" value="1" required>
+            </label>
+            <label>Unit
+              <select id="med-unit">
+                <option value="tablet">tablet</option><option value="capsule">capsule</option>
+                <option value="ml">ml</option><option value="mg">mg</option><option value="drop">drop</option>
+                <option value="puff">puff</option><option value="sachet">sachet</option><option value="unit">unit</option>
+              </select>
+            </label>
+            <label>Stock now
+              <input id="med-stock" type="number" min="0" max="10000" step="1" value="0">
+            </label>
+          </div>
+          <fieldset class="times">
+            <legend>Dose times (1 to 6 a day)</legend>
+            <div id="med-times" class="times-list"></div>
+            <button id="med-add-time" class="btn-ghost btn-small" type="button">+ Add a time</button>
+          </fieldset>
+          <div class="grid-2">
+            <label>Start date
+              <input id="med-start" type="date" required>
+            </label>
+            <label>Duration in days
+              <input id="med-duration" type="number" min="1" max="365" step="1" placeholder="Empty = ongoing">
+            </label>
+          </div>
+          <div class="row">
+            <button class="btn" type="submit">Save medicine</button>
+            <button id="med-cancel" class="btn-ghost" type="button">Cancel</button>
+          </div>
+          <p class="form-message" aria-live="polite"></p>
+        </form>
+      </section>
+      <div id="med-list" class="stack"></div>
+    </section>
+
+    <!-- Adherence history (Yazeed Aly: js/checklist.js) -->
+    <section id="page-history" class="page" hidden>
+      <div class="page-head">
+        <div>
+          <h1>History</h1>
+          <p class="muted">How consistently doses were taken.</p>
+        </div>
+        <div class="row">
+          <select id="hist-member" aria-label="Member"></select>
+          <div class="segmented" role="group" aria-label="Period">
+            <button class="seg active" type="button" data-days="7">7 days</button>
+            <button class="seg" type="button" data-days="30">30 days</button>
+          </div>
+        </div>
+      </div>
+      <div id="hist-body"></div>
+    </section>
+
+    <!-- Family, members, invites and caregiver access (Yaseen Ahmed: js/family.js) -->
+    <section id="page-family" class="page" hidden>
+      <div class="page-head">
+        <div>
+          <h1 id="family-title">Family</h1>
+          <p id="family-sub" class="muted"></p>
+        </div>
+        <div class="row">
+          <input id="member-search" type="search" placeholder="Search members by name" aria-label="Search members by name" maxlength="80">
+          <button id="member-add" class="btn" type="button" data-admin-only>Add member</button>
+        </div>
+      </div>
+      <section id="member-form-card" class="card" hidden>
+        <h2 id="member-form-title">Add member</h2>
+        <form id="member-form" class="form" novalidate>
+          <div class="grid-3">
+            <label>Full name
+              <input id="member-name" type="text" required maxlength="80">
+            </label>
+            <label>Relation
+              <input id="member-relation" type="text" maxlength="40" placeholder="e.g. Grandfather">
+            </label>
+            <label>Date of birth
+              <input id="member-dob" type="date">
+            </label>
+          </div>
+          <div class="row">
+            <button class="btn" type="submit">Save</button>
+            <button id="member-cancel" class="btn-ghost" type="button">Cancel</button>
+          </div>
+          <p class="form-message" aria-live="polite"></p>
+        </form>
+      </section>
+      <div id="member-list" class="member-grid"></div>
+
+      <div id="admin-area" data-admin-only>
+        <h2 class="section-title">People with access</h2>
+        <div class="grid-2">
+          <section class="card">
+            <h3>Invite someone</h3>
+            <form id="invite-form" class="form" novalidate>
+              <label>Their email
+                <input id="invite-email" type="email" required maxlength="254">
+              </label>
+              <label>Role
+                <select id="invite-role">
+                  <option value="caregiver">Caregiver: helps manage medicines</option>
+                  <option value="member">Member: tracks their own medicines</option>
+                </select>
+              </label>
+              <label id="invite-member-field" hidden>Which profile is theirs?
+                <select id="invite-member"></select>
+              </label>
+              <button class="btn" type="submit">Create invite code</button>
+              <p class="form-message" aria-live="polite"></p>
+              <div id="invite-result" class="code-box" hidden></div>
+            </form>
+          </section>
+          <section class="card">
+            <h3>People</h3>
+            <div id="people-list" class="stack-tight"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">FamilyDose does not give medical advice. Medicine information from openFDA is for reference only.</footer>
+
+  <!-- Order matters: config first, then shared helpers, then each page, then app.js starts everything. -->
+  <script src="js/config.js" defer></script>
+  <script src="js/api.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <script src="js/auth.js" defer></script>
+  <script src="js/family.js" defer></script>
+  <script src="js/medications.js" defer></script>
+  <script src="js/checklist.js" defer></script>
+  <script src="js/app.js" defer></script>
 </body>
 </html>

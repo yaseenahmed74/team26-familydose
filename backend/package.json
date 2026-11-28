@@ -1,16 +1,21 @@
 {
   "name": "familydose-api",
   "version": "1.0.0",
+  "description": "FamilyDose REST API (Team 26, Introduction to Cloud Computing 25CSCI37H)",
   "private": true,
   "main": "server.js",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "test": "node ../tests/api-tests.js http://localhost:3000"
   },
   "dependencies": {
-    "@neondatabase/serverless": "^1.0.0",
+    "@neondatabase/serverless": "^1.0.2",
     "cors": "^2.8.5",
-    "dotenv": "^16.4.5",
-    "express": "^4.21.0"
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0"
   }
 }

@@ -1,16 +1,43 @@
-# Replace each @username with the real GitHub username.
-/backend/routes/families.js           @YASEEN-GITHUB-USERNAME
-/backend/controllers/familyController.js @YASEEN-GITHUB-USERNAME
-/backend/services/familyService.js    @YASEEN-GITHUB-USERNAME
-/frontend/js/family.js                @YASEEN-GITHUB-USERNAME
+# Each file's owner is asked to review pull requests that change it.
+# Shared foundation, Family & Member service, deployment: Yaseen Ahmed
+/backend/app.js                                @yaseenahmed74
+/backend/server.js                             @yaseenahmed74
+/backend/package.json                          @yaseenahmed74
+/backend/utils/                                @yaseenahmed74
+/backend/middleware/auth.js                    @yaseenahmed74
+/backend/routes/auth.js                        @yaseenahmed74
+/backend/controllers/authController.js         @yaseenahmed74
+/backend/services/authService.js               @yaseenahmed74
+/backend/routes/families.js                    @yaseenahmed74
+/backend/controllers/familyController.js       @yaseenahmed74
+/backend/services/familyService.js             @yaseenahmed74
+/frontend/index.html                           @yaseenahmed74
+/frontend/vercel.json                          @yaseenahmed74
+/frontend/js/config.js                         @yaseenahmed74
+/frontend/js/api.js                            @yaseenahmed74
+/frontend/js/app.js                            @yaseenahmed74
+/frontend/js/auth.js                           @yaseenahmed74
+/frontend/js/family.js                         @yaseenahmed74
+/docs/deployment.md                            @yaseenahmed74
 
-/backend/routes/medications.js        @AHMED-GITHUB-USERNAME
-/backend/controllers/medicationController.js @AHMED-GITHUB-USERNAME
-/backend/services/medicationService.js @AHMED-GITHUB-USERNAME
-/frontend/js/medications.js           @AHMED-GITHUB-USERNAME
+# Medication & Refill service, database setup, openFDA: Ahmed Yasser
+/backend/db/                                   @Ahmedyasserr05
+/backend/routes/medications.js                 @Ahmedyasserr05
+/backend/controllers/medicationController.js   @Ahmedyasserr05
+/backend/services/medicationService.js         @Ahmedyasserr05
+/backend/requests.http                         @Ahmedyasserr05
+/frontend/js/medications.js                    @Ahmedyasserr05
+/frontend/js/ui.js                             @Ahmedyasserr05
+/frontend/css/                                 @Ahmedyasserr05
+/docs/api.md                                   @Ahmedyasserr05
 
-/backend/routes/adherence.js          @YAZEED-GITHUB-USERNAME
-/backend/controllers/adherenceController.js @YAZEED-GITHUB-USERNAME
-/backend/services/adherenceService.js @YAZEED-GITHUB-USERNAME
-/frontend/js/checklist.js             @YAZEED-GITHUB-USERNAME
-/worker/                              @YAZEED-GITHUB-USERNAME
+# Reminder & Adherence service, cron Worker, emails, security, tests: Yazeed Aly
+/backend/routes/adherence.js                   @YazeedAly11
+/backend/controllers/adherenceController.js    @YazeedAly11
+/backend/services/adherenceService.js          @YazeedAly11
+/backend/services/emailService.js              @YazeedAly11
+/backend/middleware/security.js                @YazeedAly11
+/frontend/js/checklist.js                      @YazeedAly11
+/worker/                                       @YazeedAly11
+/tests/                                        @YazeedAly11
+/docs/how-it-works.md                          @YazeedAly11
